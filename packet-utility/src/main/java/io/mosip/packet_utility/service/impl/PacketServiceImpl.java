@@ -38,7 +38,9 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.*;
 import java.util.stream.Collectors;
 
@@ -79,6 +81,22 @@ public class PacketServiceImpl implements PacketService {
     private Boolean allField =false;
 
     private final Executor executor = Executors.newFixedThreadPool(200);
+    
+    @Value("${idrepo.reissue.credential.url}")
+    private String reissueCredentialUrl;
+    
+    @Value("${auth.url}")
+    private String authUrl;
+
+    @Value("${auth.client-id}")
+    private String authClientId;
+
+    @Value("${auth.secret-key}") 
+    private String authSecretKey;
+
+    @Value("${auth.app-id:admin}")
+    private String authAppId;
+
 
     @Override
     public void getPacketNIN() throws Exception {
@@ -621,13 +639,13 @@ public class PacketServiceImpl implements PacketService {
         NinStatusDTO ninStatusDTO = new NinStatusDTO();
         ninStatusDTO.setNin(nin);
 
-        String handle = nin.toLowerCase() + "@nin";
-        //String handle = nin;
+//        String handle = nin.toLowerCase() + "@nin";
+        String handle = nin;
         String url = idRepoUrl + handle;
 
-        UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(url)
-        		.queryParam("type", "all")
-                .queryParam("idType", "handle");
+        UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(url);
+//        		.queryParam("type", "all")
+//                .queryParam("idType", "handle");
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
         HttpEntity<String> entity = new HttpEntity<>(null, headers);
@@ -1243,6 +1261,93 @@ public NinStatusDTO IdaCheckNINExistsAsync(String nin) {
             return ninStatusDTO;
         }
     }
+
+private String getAuthToken() {
+    Map<String, Object> request = new HashMap<>();
+    request.put("clientId", authClientId);
+    request.put("secretKey", authSecretKey);
+    request.put("appId", authAppId);
+
+    Map<String, Object> body = new HashMap<>();
+    body.put("id", "string");
+    body.put("version", "string");
+    body.put("requesttime", DateTimeFormatter
+            .ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'")
+            .withZone(ZoneOffset.UTC)
+            .format(Instant.now()));
+    body.put("metadata", new HashMap<>());
+    body.put("request", request);
+
+    HttpHeaders headers = new HttpHeaders();
+    headers.setContentType(MediaType.APPLICATION_JSON);
+
+    ResponseEntity<String> response = restTemplate.exchange(
+            authUrl,
+            HttpMethod.POST,
+            new HttpEntity<>(body, headers),
+            String.class);
+
+    if (!response.getStatusCode().is2xxSuccessful()) {
+        throw new IllegalStateException("Auth failed: " + response.getStatusCode());
+    }
+
+    List<String> cookies = response.getHeaders().get(HttpHeaders.SET_COOKIE);
+    if (cookies != null) {
+        for (String cookie : cookies) {
+            if (cookie.startsWith("Authorization=")) {
+                return cookie.substring("Authorization=".length()).split(";")[0];
+            }
+        }
+    }
+    throw new IllegalStateException("No Authorization cookie in auth response: " + response.getBody());
+}
+
+
+
+
+public void reissueCredentials(List<String> nins) {
+    int success = 0;
+    List<String> failed = new ArrayList<>();
+
+    String token;
+    try {
+        token = getAuthToken();
+    } catch (Exception e) {
+        System.err.println("Could not obtain auth token, aborting: " + e.getMessage());
+        return;
+    }
+    
+    for (String nin : nins) {
+        try {
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON);
+            headers.set(HttpHeaders.COOKIE, "Authorization=" + token);
+
+            ResponseEntity<String> response = restTemplate.exchange(
+                    reissueCredentialUrl + "/" + nin.toLowerCase() + "@nin",
+                    HttpMethod.POST,
+                    new HttpEntity<>(headers),
+                    String.class);
+
+            if (response.getStatusCode().is2xxSuccessful()) {
+                success++;
+                System.out.println("Reissue OK for NIN " + nin + " -> " + response.getBody());
+            } else {
+                failed.add(nin);
+                System.err.println("Reissue non-2xx for NIN " + nin + ": " + response.getStatusCode());
+            }
+        } catch (Exception e) {
+            failed.add(nin);
+            System.err.println("Reissue failed for NIN " + nin + ": " + e.getMessage());
+        }
+    }
+
+    System.out.println("Credential reissue done. Total=" + nins.size()
+            + ", success=" + success + ", failed=" + failed.size());
+    if (!failed.isEmpty()) {
+        System.err.println("Failed NINs: " + failed);
+    }
+}
     
 }
 

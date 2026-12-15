@@ -1,5 +1,7 @@
 package io.mosip.packet_utility.service;
 
+import java.util.List;
+
 import org.springframework.stereotype.Service;
 
 @Service
@@ -12,4 +14,5 @@ public interface PacketService {
     public void getAge() throws  Exception;
     public void getPrn() throws  Exception;
 	public void getIdaNINStatus() throws Exception;
+	public void reissueCredentials(List<String> nins);
 }
