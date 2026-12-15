@@ -22,6 +22,7 @@ public class Identity {
 
     @JsonProperty("NIN")
     private String NIN;
+    private String declaredAsDeceased;
     private List<LocalizedValue> surname;
     private List<LocalizedValue> givenName;
     private List<LocalizedValue> otherNames;

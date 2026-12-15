@@ -20,6 +20,7 @@ import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.*;
+import org.springframework.retry.support.RetryTemplate;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
@@ -51,6 +52,10 @@ public class PacketServiceImpl implements PacketService {
     @Qualifier("selfTokenRestTemplate")
     private RestTemplate restTemplate;
 
+    @Autowired
+    @Qualifier("idRepositoryRetryTemplate")
+    private RetryTemplate retryTemplate;
+    
     @Autowired
     private ObjectMapper objectMapper;
 
@@ -126,7 +131,10 @@ public class PacketServiceImpl implements PacketService {
                     // Write results for this batch
                     for (CompletableFuture<NINResultDTO> future : futures) {
                         NINResultDTO result = future.get();
-                        csvWriter.writeNext(new String[]{result.getRid(), result.getNin()});
+                        csvWriter.writeNext(new String[]{
+                        	    "=\"" + result.getRid() + "\"",
+                        	    result.getNin()
+                        	});
                     }
                     csvWriter.flush();
 
@@ -507,7 +515,7 @@ public class PacketServiceImpl implements PacketService {
         String regId = updateDetailsInfo.get(0);
         String nin = updateDetailsInfo.get(1);
         
-        identity.setIDSchemaVersion(8.8); // prod
+        identity.setIDSchemaVersion(8.9); // prod
 //        identity.setIDSchemaVersion(9.6);   // preprod
         if (isNotBlank(updateDetailsInfo.get(1))) {
             identity.setNIN(nin);
@@ -523,62 +531,67 @@ public class PacketServiceImpl implements PacketService {
         	uin = getUin(regId);
         }
         
+//        if (isNotBlank(updateDetailsInfo.get(2))) {
+//            identity.setDeclaredAsDeceased(updateDetailsInfo.get(2));
+//        }
+        
+//        if (isNotBlank(updateDetailsInfo.get(2))) {
+//            LocalizedValue givenNameValue = new LocalizedValue();
+//            givenNameValue.setLanguage("eng");
+//            givenNameValue.setValue(updateDetailsInfo.get(2));
+//            identity.setGivenName(Collections.singletonList(givenNameValue));
+//        }
+//        
+//        if (isNotBlank(updateDetailsInfo.get(3))) {
+//            LocalizedValue surnameValue = new LocalizedValue();
+//            surnameValue.setLanguage("eng");
+//            surnameValue.setValue(updateDetailsInfo.get(3));
+//            identity.setSurname(Collections.singletonList(surnameValue));
+//        }
+//
+//
+//        if (isNotBlank(updateDetailsInfo.get(4)) || !isNotBlank(updateDetailsInfo.get(4))) {
+//            LocalizedValue otherNamesValue = new LocalizedValue();
+//            otherNamesValue.setLanguage("eng");
+//            otherNamesValue.setValue(updateDetailsInfo.get(4));
+//            identity.setOtherNames(Collections.singletonList(otherNamesValue));
+//        }
+//
+//
+//        if (isNotBlank(updateDetailsInfo.get(5))) {
+//            LocalizedValue genderValue = new LocalizedValue();
+//            genderValue.setLanguage("eng");
+//            genderValue.setValue(updateDetailsInfo.get(5));
+//            identity.setGender(Collections.singletonList(genderValue));
+//        }
+//
+//        if (isNotBlank(updateDetailsInfo.get(6))) {
+//            identity.setDateOfBirth(updateDetailsInfo.get(6));
+//        }
         if (isNotBlank(updateDetailsInfo.get(2))) {
-            LocalizedValue surnameValue = new LocalizedValue();
-            surnameValue.setLanguage("eng");
-            surnameValue.setValue(updateDetailsInfo.get(2));
-            identity.setSurname(Collections.singletonList(surnameValue));
-        }
-
-        if (isNotBlank(updateDetailsInfo.get(3))) {
-            LocalizedValue givenNameValue = new LocalizedValue();
-            givenNameValue.setLanguage("eng");
-            givenNameValue.setValue(updateDetailsInfo.get(3));
-            identity.setGivenName(Collections.singletonList(givenNameValue));
-        }
-
-        if (isNotBlank(updateDetailsInfo.get(4)) || !isNotBlank(updateDetailsInfo.get(4))) {
-            LocalizedValue otherNamesValue = new LocalizedValue();
-            otherNamesValue.setLanguage("eng");
-            otherNamesValue.setValue(updateDetailsInfo.get(4));
-            identity.setOtherNames(Collections.singletonList(otherNamesValue));
-        }
-
-
-        if (isNotBlank(updateDetailsInfo.get(5))) {
-            LocalizedValue genderValue = new LocalizedValue();
-            genderValue.setLanguage("eng");
-            genderValue.setValue(updateDetailsInfo.get(5));
-            identity.setGender(Collections.singletonList(genderValue));
-        }
-
-        if (isNotBlank(updateDetailsInfo.get(6))) {
-            identity.setDateOfBirth(updateDetailsInfo.get(6));
-        }
-        if (isNotBlank(updateDetailsInfo.get(7))) {
             LocalizedValue residenceStatusValue = new LocalizedValue();
             residenceStatusValue.setLanguage("eng");
-            residenceStatusValue.setValue(updateDetailsInfo.get(7));
+            residenceStatusValue.setValue(updateDetailsInfo.get(2));
             identity.setResidenceStatus(Collections.singletonList(residenceStatusValue));
         }
-        
-        if (isNotBlank(updateDetailsInfo.get(8))) {
-            LocalizedValue remarkValue = new LocalizedValue();
-            if (uin != null && 
-                    !"AD".equalsIgnoreCase(uin) && 
-                    !"No Record Present in ID-repo".equalsIgnoreCase(uin)) {
-                    identity.setUIN(uin);
-                	requestData.setStatus("DEACTIVATED");
-            }
-            remarkValue.setLanguage("eng");
-            remarkValue.setValue("Duplicate of " + updateDetailsInfo.get(8));
+//        
+//        if (isNotBlank(updateDetailsInfo.get(8))) {
+//            LocalizedValue remarkValue = new LocalizedValue();
+//            if (uin != null && 
+//                    !"AD".equalsIgnoreCase(uin) && 
+//                    !"No Record Present in ID-repo".equalsIgnoreCase(uin)) {
+//                    identity.setUIN(uin);
+//                	requestData.setStatus("DEACTIVATED");
+//            }
+//            remarkValue.setLanguage("eng");
+//            remarkValue.setValue("Duplicate of " + updateDetailsInfo.get(8));
 //            remarkValue.setValue("STOP_LISTED NIN - Duplicate of " + updateDetailsInfo.get(8));
 //            remarkValue.setValue(updateDetailsInfo.get(8));
-            identity.setRemark(Collections.singletonList(remarkValue));
-        }
+//            identity.setRemark(Collections.singletonList(remarkValue));
+//        }
         
         Object finalIdentity = identity;
-        if (updateDetailsInfo.size() > 9 && isNotBlank(updateDetailsInfo.get(9)) && "Yes".equalsIgnoreCase(updateDetailsInfo.get(9))) {
+        if (updateDetailsInfo.size() > 3 && isNotBlank(updateDetailsInfo.get(3)) && "Yes".equalsIgnoreCase(updateDetailsInfo.get(3))) {
             DocumentResultDto docResult = getAllDocumentsList(regId);
 
             if (docResult.getIdentityDocuments() != null && !docResult.getIdentityDocuments().isEmpty()) {
@@ -592,6 +605,7 @@ public class PacketServiceImpl implements PacketService {
 
         }
         requestData.setRegistrationId(generateRandom10DigitString());
+//        requestData.setIdentity(identity);
         requestData.setIdentity(finalIdentity);
 
         UpdateRequestDTO updateRequestDto = new UpdateRequestDTO();
@@ -913,14 +927,20 @@ public class PacketServiceImpl implements PacketService {
                     });
 
             ResponseWrapper<NINStatusResponseDTO> responseWrapper = responseEntity.getBody();
-
-            if (responseWrapper.getResponse() != null) {
-                ninStatusDTO.setStatus("EXIST_IN_IDREPO");
+			
+			if (responseWrapper == null || responseWrapper.getResponse() == null) {
+				ninStatusDTO.setStatus("NOT_EXIST_IN_IDREPO");
             }
-
+			NINStatusResponseDTO response = responseWrapper.getResponse();
+            if (responseWrapper.getResponse() != null && "DEACTIVATED".equalsIgnoreCase(response.getStatus())) {
+				ninStatusDTO.setStatus("DEACTIVATED");
+            }
+			if (responseWrapper.getResponse() != null && "ACTIVATED".equalsIgnoreCase(response.getStatus())) {
+				ninStatusDTO.setStatus("ACTIVATED");
+            }
             if (responseWrapper.getErrors() != null && !responseWrapper.getErrors().isEmpty()) {
                 System.out.println("NIN not found in ID repo: " + nin);
-                ninStatusDTO.setStatus("NOT_FOUND");
+                ninStatusDTO.setStatus("NOT_EXIST_IN_IDREPO");
             }
 
             return ninStatusDTO;
@@ -959,9 +979,13 @@ public class PacketServiceImpl implements PacketService {
         HttpEntity<UpdateRequestDTO> entity = new HttpEntity<>(updateRequestDTO, headers);
 
         try {
-            ResponseEntity<ResponseWrapper<UpdateResponseDTO>> responseEntity = restTemplate.exchange(builder.build().toUri(),
-                    HttpMethod.PATCH, entity, new ParameterizedTypeReference<ResponseWrapper<UpdateResponseDTO>>() {
-                    });
+        	ResponseEntity<ResponseWrapper<UpdateResponseDTO>> responseEntity = retryTemplate.execute(context -> {
+        		if (context.getRetryCount() > 0)
+        		System.out.println("Calling ID Repository API. Attempt: " + (context.getRetryCount() + 1));
+	            return restTemplate.exchange(builder.build().toUri(), HttpMethod.PATCH, entity,
+	                    new ParameterizedTypeReference<ResponseWrapper<UpdateResponseDTO>>() {}
+	            );
+	        });
 
             ResponseWrapper<UpdateResponseDTO> responseWrapper = responseEntity.getBody();
 
