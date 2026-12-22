@@ -21,6 +21,26 @@ public interface RegistrationRepository extends JpaRepository<RegistrationEntity
 
     @Modifying
     @Transactional
+    @Query(value = "WITH batch AS ( " +
+            "    SELECT reg_id " +
+            "    FROM regprc.registration " +
+            "    WHERE status_code = :statusCode " +
+            "      AND process IN (:processes) " +
+            "      AND pause_rule_ids IS NULL " +
+            "    LIMIT :batchLimit " +
+            ") " +
+            "UPDATE regprc.registration AS r " +
+            "SET pause_rule_ids = 'AVAILABLE', " +
+            "    is_anonymous_profile_added = FALSE " +
+            "FROM batch " +
+            "WHERE r.reg_id = batch.reg_id",
+            nativeQuery = true)
+    int updateAnonymousProcess(@Param("statusCode") String statusCode,
+                               @Param("processes") List<String> processes,
+                               @Param("batchLimit") int batchLimit);
+
+    @Modifying
+    @Transactional
     @Query(value = "UPDATE regprc.registration " +
             "SET status_code = 'RESUMABLE', " +
             "latest_trn_status_code = 'REPROCESS', " +
