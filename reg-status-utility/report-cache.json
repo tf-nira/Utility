@@ -1,77 +1,77 @@
 {
-  "dataDate" : "2026-09-08",
+  "dataDate" : "2026-10-12",
   "processTypeByDate" : [ {
     "statusCode" : "Alien New Registration",
-    "count" : 25
+    "count" : 21
   }, {
     "statusCode" : "BIOMETRIC_CORRECTION",
-    "count" : 72
+    "count" : 24
   }, {
     "statusCode" : "CRVS_NEW",
-    "count" : 130
+    "count" : 389
+  }, {
+    "statusCode" : "DEACTIVATED",
+    "count" : 32
   }, {
     "statusCode" : "FIRSTID",
-    "count" : 3548
+    "count" : 2984
   }, {
     "statusCode" : "LOST",
-    "count" : 41
-  }, {
-    "statusCode" : "MIGRATOR",
-    "count" : 147
+    "count" : 53
   }, {
     "statusCode" : "NEW",
-    "count" : 38292
+    "count" : 26570
   }, {
     "statusCode" : "RENEWAL",
-    "count" : 8114
+    "count" : 7573
   }, {
     "statusCode" : "UPDATE",
-    "count" : 449
+    "count" : 275
   } ],
   "processedByDate" : [ {
     "statusCode" : "Alien New Registration",
-    "count" : 165
+    "count" : 51
   }, {
     "statusCode" : "BIOMETRIC_CORRECTION",
-    "count" : 22
+    "count" : 10
   }, {
     "statusCode" : "CRVS_NEW",
-    "count" : 140
+    "count" : 400
+  }, {
+    "statusCode" : "DEACTIVATED",
+    "count" : 32
   }, {
     "statusCode" : "FIRSTID",
-    "count" : 4598
+    "count" : 2637
   }, {
     "statusCode" : "LOST",
-    "count" : 76
-  }, {
-    "statusCode" : "MIGRATOR",
-    "count" : 19466
+    "count" : 40
   }, {
     "statusCode" : "NEW",
-    "count" : 69780
+    "count" : 39401
   }, {
     "statusCode" : "RENEWAL",
-    "count" : 13840
+    "count" : 7029
   }, {
     "statusCode" : "UPDATE",
-    "count" : 122
+    "count" : 343
   } ],
   "holdAndFailedByDate" : [ {
     "statusCode" : "FAILED",
-    "count" : 286
+    "count" : 359
   }, {
     "statusCode" : "ON_HOLD",
-    "count" : 2790
+    "count" : 2111
   } ],
   "mvsInqueueByDate" : [ {
     "statusCode" : "INQUEUE",
-    "count" : 15945
+    "count" : 2307
   } ],
   "printingByDate" : [ {
     "statusCode" : "Alien",
-    "count" : 141
+    "count" : 52
   }, {
     "statusCode" : "Citizen",
-    "count" : 26773
+    "count" : 17408
   } ]
 }

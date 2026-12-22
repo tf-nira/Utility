@@ -175,6 +175,9 @@ public class TemplateStatusEmailJob {
         String datePattern1 = yesterday.format(DateTimeFormatter.ofPattern("yyyy-MM-dd")) + "%";
         String datePattern2 = dayBeforeYesterday.format(DateTimeFormatter.ofPattern("yyyy-MM-dd")) + "%";
 
+        // Today's date (yyyy-MM-dd) for cumulative "<= today" CRVS_NEW counts.
+        String todayDate = today.format(DateTimeFormatter.ofPattern("yyyy-MM-dd"));
+
         try {
             // Keep repository access sequential because JPA/Hibernate repository calls are not thread-safe here.
             List<StatusCodeCountProjection> r1 = registrationRepository.getStatusCodeCount();
@@ -188,6 +191,8 @@ public class TemplateStatusEmailJob {
             List<StatusCodeCountProjection> r6d2 = idaRepository.getIDAStoredCountByDate(datePattern2);
             List<StatusCodeCountProjection> r6t = idaRepository.getIDAStoredCountTotal();
             List<StatusCodeCountProjection> rMvst = mvsRepository.getInqueueCountTotal();
+            long crvsNewProcessedCumulative = registrationRepository.getCrvsNewProcessedCumulative(todayDate);
+            long crvsNewServiceTypeCumulative = registrationRepository.getCrvsNewServiceTypeCumulative(todayDate);
 
             // Day-before-yesterday (d2) data: reuse the file saved yesterday if its date matches, else query.
             String d2Date = dayBeforeYesterday.format(DateTimeFormatter.ofPattern("yyyy-MM-dd"));
@@ -227,12 +232,6 @@ public class TemplateStatusEmailJob {
             long pausedCount = getCount(countMap, "PAUSED_FOR_ADDITIONAL_INFO");
             long failedCount = getCount(countMap, "FAILED");
             long processedCount = getCount(countMap, "PROCESSED");
-            long total = processingCount + onHoldCount + reprocessCount + reprocessFailedCount
-                    + rejectedCount + pausedCount + failedCount + processedCount;
-            values.put("AA_TOTAL_APPLICATIONS", fmt(total));
-            values.put("AA_TOTAL_TODAY", fmt(total));
-            values.put("AA_TOTAL_YESTERDAY", fmt(total));
-            values.put("AA_TOTAL_CUMULATIVE", fmt(total));
             values.put("AA_PROCESSING", fmt(processingCount));
             values.put("AA_ON_HOLD", fmt(onHoldCount));
             values.put("AA_REPROCESS", fmt(reprocessCount));
@@ -240,7 +239,6 @@ public class TemplateStatusEmailJob {
             values.put("AA_REJECTED", fmt(rejectedCount));
             values.put("AA_PAUSED_FOR_ADDITIONAL_INFO", fmt(pausedCount));
             values.put("AA_FAILED", fmt(failedCount));
-            values.put("AA_PROCESSED", fmt(processedCount));
             values.put("AA_PROCESSED_TODAY", fmt(processedCount));
             values.put("AA_PROCESSED_YESTERDAY", fmt(processedCount));
             values.put("AA_PROCESSED_TOTAL", fmt(processedCount));
@@ -264,7 +262,8 @@ public class TemplateStatusEmailJob {
             values.put("IDA_DATE1", fmtDate(yesterday));
             values.put("IDA_DATE2", fmtDate(dayBeforeYesterday));
 
-            long totalCumulative = sumSelectedServiceTypeRows(cumulativeMap);
+            long totalCumulative = sumSelectedServiceTypeRows(cumulativeMap)
+                    - getCount(cumulativeMap, "CRVS_NEW") + crvsNewServiceTypeCumulative;
             long totalDate1 = sumSelectedServiceTypeRows(date1Map);
             long totalDate2 = sumSelectedServiceTypeRows(date2Map);
             values.put("SST_TOTAL", fmt(totalCumulative));
@@ -310,6 +309,23 @@ public class TemplateStatusEmailJob {
                     "CRVS_NEW", "SST_CRVS_NEW_TOTAL", "SST_CRVS_NEW_DATE1", "SST_CRVS_NEW_DATE2");
             putProcessTypeAliases(values, cumulativeMap, date1Map, date2Map,
                     "CRVS_NEW", "SST_CRVS_NEW_TOTAL", "SST_CRVS_NEW_DATE1", "SST_CRVS_NEW_DATE2");
+            // SST_CRVS_NEW_TOTAL comes from the dedicated cumulative CRVS_NEW query (distinct reg_id, cr_dtimes <= today).
+            values.put("SST_CRVS_NEW_TOTAL", fmt(crvsNewServiceTypeCumulative));
+
+            putProcessTypeValues(values, cumulativeMap, date1Map, date2Map,
+                    "Renewal of Alien", "SST_ALIEN_RENEWAL_TOTAL", "SST_ALIEN_RENEWAL_DATE1", "SST_ALIEN_RENEWAL_DATE2");
+            putProcessTypeAliases(values, cumulativeMap, date1Map, date2Map,
+                    "Renewal of Alien", "SST_ALIEN_RENEWAL_TOTAL", "SST_ALIEN_RENEWAL_DATE1", "SST_ALIEN_RENEWAL_DATE2");
+
+            putProcessTypeValues(values, cumulativeMap, date1Map, date2Map,
+                    "DEACTIVATED", "SST_CRVS_DEATH_TOTAL", "SST_CRVS_DEATH_DATE1", "SST_CRVS_DEATH_DATE2");
+            putProcessTypeAliases(values, cumulativeMap, date1Map, date2Map,
+                    "DEACTIVATED", "SST_CRVS_DEATH_TOTAL", "SST_CRVS_DEATH_DATE1", "SST_CRVS_DEATH_DATE2");
+
+            putProcessTypeValues(values, cumulativeMap, date1Map, date2Map,
+                    "Alien Deactivated", "SST_ALIEN_CANCELLATION_TOTAL", "SST_ALIEN_CANCELLATION_DATE1", "SST_ALIEN_CANCELLATION_DATE2");
+            putProcessTypeAliases(values, cumulativeMap, date1Map, date2Map,
+                    "Alien Deactivated", "SST_ALIEN_CANCELLATION_TOTAL", "SST_ALIEN_CANCELLATION_DATE1", "SST_ALIEN_CANCELLATION_DATE2");
 
             // ---- REPORT 4: PROCESSED PACKETS ----
             Map<String, Long> processedTotalMap = toCountMap(r4c);
@@ -318,11 +334,24 @@ public class TemplateStatusEmailJob {
 
             long processedTodayTotal = processedTodayMap.values().stream().mapToLong(Long::longValue).sum();
             long processedYesterdayTotal = processedYesterdayMap.values().stream().mapToLong(Long::longValue).sum();
-            long processedCumulativeTotal = processedTotalMap.values().stream().mapToLong(Long::longValue).sum();
+            long processedCumulativeTotal = processedTotalMap.values().stream().mapToLong(Long::longValue).sum()
+                    - getCount(processedTotalMap, "CRVS_NEW") + crvsNewProcessedCumulative;
 
             values.put("APP_PROCESSED_TODAY", fmt(processedTodayTotal));
             values.put("APP_PROCESSED_YESTERDAY", fmt(processedYesterdayTotal));
             values.put("APP_PROCESSED_TOTAL", fmt(processedCumulativeTotal));
+
+            // AA_PROCESSED must exactly match APP_PROCESSED_TOTAL (cumulative processed packets).
+            values.put("AA_PROCESSED", fmt(processedCumulativeTotal));
+
+            // AA_TOTAL_* must equal the sum of the displayed Report 1 rows, so use the same
+            // AA_PROCESSED value (processedCumulativeTotal) rather than the raw PROCESSED row count.
+            long total = processingCount + onHoldCount + reprocessCount + reprocessFailedCount
+                    + rejectedCount + pausedCount + failedCount + processedCumulativeTotal;
+            values.put("AA_TOTAL_APPLICATIONS", fmt(total));
+            values.put("AA_TOTAL_TODAY", fmt(total));
+            values.put("AA_TOTAL_YESTERDAY", fmt(total));
+            values.put("AA_TOTAL_CUMULATIVE", fmt(total));
 
             values.put("APP_MIGRATION_TODAY", fmt(getCount(processedTodayMap, "MIGRATOR")));
             values.put("APP_MIGRATION_YESTERDAY", fmt(getCount(processedYesterdayMap, "MIGRATOR")));
@@ -358,7 +387,20 @@ public class TemplateStatusEmailJob {
 
             values.put("APP_CRVS_NEW_TODAY", fmt(getCount(processedTodayMap, "CRVS_NEW")));
             values.put("APP_CRVS_NEW_YESTERDAY", fmt(getCount(processedYesterdayMap, "CRVS_NEW")));
-            values.put("APP_CRVS_NEW_TOTAL", fmt(getCount(processedTotalMap, "CRVS_NEW")));
+            // APP_CRVS_NEW_TOTAL comes from the dedicated cumulative CRVS_NEW query (distinct reg_id, upd_dtimes <= today, PROCESSED).
+            values.put("APP_CRVS_NEW_TOTAL", fmt(crvsNewProcessedCumulative));
+
+            values.put("APP_ALIEN_RENEWAL_TODAY", fmt(getCount(processedTodayMap, "RENEWAL OF ALIEN")));
+            values.put("APP_ALIEN_RENEWAL_YESTERDAY", fmt(getCount(processedYesterdayMap, "RENEWAL OF ALIEN")));
+            values.put("APP_ALIEN_RENEWAL_TOTAL", fmt(getCount(processedTotalMap, "RENEWAL OF ALIEN")));
+
+            values.put("APP_CRVS_DEATH_TODAY", fmt(getCount(processedTodayMap, "DEACTIVATED")));
+            values.put("APP_CRVS_DEATH_YESTERDAY", fmt(getCount(processedYesterdayMap, "DEACTIVATED")));
+            values.put("APP_CRVS_DEATH_TOTAL", fmt(getCount(processedTotalMap, "DEACTIVATED")));
+
+            values.put("APP_ALIEN_CANCELLATION_TODAY", fmt(getCount(processedTodayMap, "ALIEN DEACTIVATED")));
+            values.put("APP_ALIEN_CANCELLATION_YESTERDAY", fmt(getCount(processedYesterdayMap, "ALIEN DEACTIVATED")));
+            values.put("APP_ALIEN_CANCELLATION_TOTAL", fmt(getCount(processedTotalMap, "ALIEN DEACTIVATED")));
 
             // ---- REPORT 3: MA STATISTICS ----
             values.put("CURRENT_DATE", fmtDate(yesterday));
@@ -427,8 +469,14 @@ public class TemplateStatusEmailJob {
             // ---- REPORT 6: STORED IN IDA ----
             values.put("IDA_DATE1", fmtDate(yesterday));
             values.put("IDA_DATE2", fmtDate(dayBeforeYesterday));
-            long idaStoredDate1 = getCount(processedTodayMap, "MIGRATOR") + getCount(processedTodayMap, "NEW");
-            long idaStoredDate2 = getCount(processedYesterdayMap, "MIGRATOR") + getCount(processedYesterdayMap, "NEW");
+            long idaStoredDate1 = getCount(processedTodayMap, "MIGRATOR")
+                    + getCount(processedTodayMap, "NEW")
+                    + getCount(processedTodayMap, "ALIEN NEW REGISTRATION")
+                    + getCount(processedTodayMap, "CRVS_NEW");
+            long idaStoredDate2 = getCount(processedYesterdayMap, "MIGRATOR")
+                    + getCount(processedYesterdayMap, "NEW")
+                    + getCount(processedYesterdayMap, "ALIEN NEW REGISTRATION")
+                    + getCount(processedYesterdayMap, "CRVS_NEW");
             values.put("IDA_STORED_DATE1", fmt(idaStoredDate1));
             values.put("IDA_STORED_DATE2", fmt(idaStoredDate2));
             values.put("IDA_STORED_TOTAL", fmt(getSingleCount(r6t)));
@@ -483,6 +531,9 @@ public class TemplateStatusEmailJob {
                 + getCount(map, "UPDATE")
                 + getCount(map, "BIOMETRIC_CORRECTION")
                 + getCount(map, "Alien New Registration")
-                + getCount(map, "CRVS_NEW");
+                + getCount(map, "CRVS_NEW")
+                + getCount(map, "Renewal of Alien")
+                + getCount(map, "DEACTIVATED")
+                + getCount(map, "Alien Deactivated");
     }
 }

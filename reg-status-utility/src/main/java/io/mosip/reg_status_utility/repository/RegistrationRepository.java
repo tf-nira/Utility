@@ -36,17 +36,23 @@ public interface RegistrationRepository extends JpaRepository<RegistrationEntity
     @Query(value = "SELECT r.status_code AS statusCode, COUNT(*) AS count, CURRENT_DATE AS currentDate, CURRENT_TIME AS currentTime FROM regprc.registration r GROUP BY r.status_code", nativeQuery = true)
     List<StatusCodeCountProjection> getStatusCodeCount ();
 
-    @Query(value = "SELECT CASE WHEN r.reg_id LIKE '%-%' THEN 'CRVS_NEW' ELSE COALESCE(r.applicant_type, r.process) END AS statusCode, COUNT(*) AS count, CURRENT_DATE AS currentDate, CURRENT_TIME AS currentTime FROM regprc.registration r GROUP BY CASE WHEN r.reg_id LIKE '%-%' THEN 'CRVS_NEW' ELSE COALESCE(r.applicant_type, r.process) END ORDER BY statusCode", nativeQuery = true)
+    @Query(value = "SELECT t.label AS statusCode, COUNT(*) AS count, CURRENT_DATE AS currentDate, CURRENT_TIME AS currentTime FROM (SELECT CASE WHEN process = 'NEW' AND INSTR(reg_id, '-') > 0 THEN 'CRVS_NEW' WHEN applicant_type = 'Alien New Registration' AND process = 'BIOMETRIC_CORRECTION' THEN 'BIOMETRIC_CORRECTION' ELSE COALESCE(applicant_type, process) END AS label FROM regprc.registration) t GROUP BY t.label ORDER BY t.label", nativeQuery = true)
     List<StatusCodeCountProjection> getProcessTypeCountCumulative ();
 
-    @Query(value = "SELECT CASE WHEN r.reg_id LIKE '%-%' THEN 'CRVS_NEW' ELSE COALESCE(r.applicant_type, r.process) END AS statusCode, COUNT(*) AS count, CURRENT_DATE AS currentDate, CURRENT_TIME AS currentTime FROM regprc.registration r WHERE r.cr_dtimes LIKE :datePattern GROUP BY CASE WHEN r.reg_id LIKE '%-%' THEN 'CRVS_NEW' ELSE COALESCE(r.applicant_type, r.process) END", nativeQuery = true)
+    @Query(value = "SELECT t.label AS statusCode, COUNT(*) AS count, CURRENT_DATE AS currentDate, CURRENT_TIME AS currentTime FROM (SELECT CASE WHEN process = 'NEW' AND INSTR(reg_id, '-') > 0 THEN 'CRVS_NEW' WHEN applicant_type = 'Alien New Registration' AND process = 'BIOMETRIC_CORRECTION' THEN 'BIOMETRIC_CORRECTION' ELSE COALESCE(applicant_type, process) END AS label FROM regprc.registration WHERE cr_dtimes LIKE :datePattern) t GROUP BY t.label ORDER BY t.label", nativeQuery = true)
     List<StatusCodeCountProjection> getProcessTypeCountByDate(@Param("datePattern") String datePattern);
 
-    @Query(value = "SELECT CASE WHEN r.reg_id LIKE '%-%' THEN 'CRVS_NEW' ELSE COALESCE(r.applicant_type, r.process) END AS statusCode, COUNT(*) AS count, CURRENT_DATE AS currentDate, CURRENT_TIME AS currentTime FROM regprc.registration r WHERE r.status_code = 'PROCESSED' GROUP BY CASE WHEN r.reg_id LIKE '%-%' THEN 'CRVS_NEW' ELSE COALESCE(r.applicant_type, r.process) END", nativeQuery = true)
+    @Query(value = "SELECT t.label AS statusCode, COUNT(*) AS count, CURRENT_DATE AS currentDate, CURRENT_TIME AS currentTime FROM (SELECT CASE WHEN process = 'NEW' AND INSTR(reg_id, '-') > 0 THEN 'CRVS_NEW' WHEN applicant_type = 'Alien New Registration' AND process = 'BIOMETRIC_CORRECTION' THEN 'BIOMETRIC_CORRECTION' ELSE COALESCE(applicant_type, process) END AS label FROM regprc.registration WHERE status_code = 'PROCESSED') t GROUP BY t.label ORDER BY t.label", nativeQuery = true)
     List<StatusCodeCountProjection> getProcessedCountCumulative();
 
-    @Query(value = "SELECT CASE WHEN r.reg_id LIKE '%-%' THEN 'CRVS_NEW' ELSE COALESCE(r.applicant_type, r.process) END AS statusCode, COUNT(*) AS count, CURRENT_DATE AS currentDate, CURRENT_TIME AS currentTime FROM regprc.registration r WHERE r.status_code = 'PROCESSED' AND r.upd_dtimes LIKE :datePattern GROUP BY CASE WHEN r.reg_id LIKE '%-%' THEN 'CRVS_NEW' ELSE COALESCE(r.applicant_type, r.process) END", nativeQuery = true)
+    @Query(value = "SELECT t.label AS statusCode, COUNT(*) AS count, CURRENT_DATE AS currentDate, CURRENT_TIME AS currentTime FROM (SELECT CASE WHEN process = 'NEW' AND INSTR(reg_id, '-') > 0 THEN 'CRVS_NEW' WHEN applicant_type = 'Alien New Registration' AND process = 'BIOMETRIC_CORRECTION' THEN 'BIOMETRIC_CORRECTION' ELSE COALESCE(applicant_type, process) END AS label FROM regprc.registration WHERE status_code = 'PROCESSED' AND upd_dtimes LIKE :datePattern) t GROUP BY t.label ORDER BY t.label", nativeQuery = true)
     List<StatusCodeCountProjection> getProcessedCountByDate(@Param("datePattern") String datePattern);
+
+    @Query(value = "SELECT COUNT(DISTINCT reg_id) FROM regprc.registration WHERE reg_id LIKE '%-%' AND process IN ('NEW','CRVS_NEW') AND upd_dtimes <= :date AND status_code = 'PROCESSED'", nativeQuery = true)
+    long getCrvsNewProcessedCumulative(@Param("date") String date);
+
+    @Query(value = "SELECT COUNT(DISTINCT reg_id) FROM regprc.registration WHERE reg_id LIKE '%-%' AND process IN ('NEW','CRVS_NEW') AND cr_dtimes <= :date", nativeQuery = true)
+    long getCrvsNewServiceTypeCumulative(@Param("date") String date);
 
     @Query(value = "SELECT r.status_code AS statusCode, COUNT(DISTINCT r.reg_id) AS count, CURRENT_DATE AS currentDate, CURRENT_TIME AS currentTime FROM regprc.reg_manual_verification r WHERE r.cr_dtimes LIKE :datePattern AND r.status_code != 'PENDING' GROUP BY r.status_code", nativeQuery = true)
     List<StatusCodeCountProjection> getMAStatsByDate(@Param("datePattern") String datePattern);

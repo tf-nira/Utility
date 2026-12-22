@@ -272,215 +272,106 @@ Successfully Processed
 
 <table class="report service-report">
 
-<tr>
-<th colspan="4" class="title">
-Statistics By Service Type [Summary]
-</th>
-</tr>
+    <tr>
+        <th colspan="4" class="title">
+            Statistics By Service Type [Summary]
+        </th>
+    </tr>
 
-<tr class="header">
+    <tr class="header">
+        <td class="left">Date</td>
+        <td>{{SST_DATE1}}</td>
+        <td>{{SST_DATE2}}</td>
+        <td>Cumulative Total</td>
+    </tr>
 
-<td class="left">
-Date
-</td>
+    <tr class="total-row">
+        <td class="left">Total Applications</td>
+        <td class="right">{{SST_TOTAL_DATE1}}</td>
+        <td class="right">{{SST_TOTAL_DATE2}}</td>
+        <td class="right">{{SST_TOTAL}}</td>
+    </tr>
 
-<td>
-{{SST_DATE1}}
-</td>
+    <tr>
+        <td class="left">New Registration</td>
+        <td class="right">{{SST_NEW_REGISTRATION_DATE1}}</td>
+        <td class="right">{{SST_NEW_REGISTRATION_DATE2}}</td>
+        <td class="right">{{SST_NEW_REGISTRATION_TOTAL}}</td>
+    </tr>
 
-<td>
-{{SST_DATE2}}
-</td>
+    <tr>
+        <td class="left">Renewal</td>
+        <td class="right">{{SST_RENEWAL_DATE1}}</td>
+        <td class="right">{{SST_RENEWAL_DATE2}}</td>
+        <td class="right">{{SST_RENEWAL_TOTAL}}</td>
+    </tr>
 
-<td>
-Cumulative Total
-</td>
+    <tr>
+        <td class="left">Get First ID</td>
+        <td class="right">{{SST_GET_FIRST_ID_DATE1}}</td>
+        <td class="right">{{SST_GET_FIRST_ID_DATE2}}</td>
+        <td class="right">{{SST_GET_FIRST_ID_TOTAL}}</td>
+    </tr>
 
-</tr>
+    <tr>
+        <td class="left">Lost</td>
+        <td class="right">{{SST_LOST_DATE1}}</td>
+        <td class="right">{{SST_LOST_DATE2}}</td>
+        <td class="right">{{SST_LOST_TOTAL}}</td>
+    </tr>
 
-<tr class="total-row">
+    <tr>
+        <td class="left">Change of Particular</td>
+        <td class="right">{{SST_CHANGE_OF_PARTICULAR_DATE1}}</td>
+        <td class="right">{{SST_CHANGE_OF_PARTICULAR_DATE2}}</td>
+        <td class="right">{{SST_CHANGE_OF_PARTICULAR_TOTAL}}</td>
+    </tr>
 
-<td class="left no-wrap">
-Total Applications
-</td>
+    <tr>
+        <td class="left">BIOMETRIC CORRECTION</td>
+        <td class="right">{{SST_BIOMETRIC_CORRECTION_DATE1}}</td>
+        <td class="right">{{SST_BIOMETRIC_CORRECTION_DATE2}}</td>
+        <td class="right">{{SST_BIOMETRIC_CORRECTION_TOTAL}}</td>
+    </tr>
 
-<td class="right">
-{{SST_TOTAL_DATE1}}
-</td>
+    <tr>
+        <td class="left">ALIEN New Registration</td>
+        <td class="right">{{SST_ALIEN_NEW_REGISTRATION_DATE1}}</td>
+        <td class="right">{{SST_ALIEN_NEW_REGISTRATION_DATE2}}</td>
+        <td class="right">{{SST_ALIEN_NEW_REGISTRATION_TOTAL}}</td>
+    </tr>
 
-<td class="right">
-{{SST_TOTAL_DATE2}}
-</td>
+    <tr>
+        <td class="left">ALIEN Renewal</td>
+        <td class="right">{{SST_ALIEN_RENEWAL_DATE1}}</td>
+        <td class="right">{{SST_ALIEN_RENEWAL_DATE2}}</td>
+        <td class="right">{{SST_ALIEN_RENEWAL_TOTAL}}</td>
+    </tr>
 
-<td class="right">
-{{SST_TOTAL}}
-</td>
+    <tr>
+        <td class="left">CRVS_NEW</td>
+        <td class="right">{{SST_CRVS_NEW_DATE1}}</td>
+        <td class="right">{{SST_CRVS_NEW_DATE2}}</td>
+        <td class="right">{{SST_CRVS_NEW_TOTAL}}</td>
+    </tr>
 
-</tr>
+    <tr>
+        <td class="left">CRVS Death</td>
+        <td class="right">{{SST_CRVS_DEATH_DATE1}}</td>
+        <td class="right">{{SST_CRVS_DEATH_DATE2}}</td>
+        <td class="right">{{SST_CRVS_DEATH_TOTAL}}</td>
+    </tr>
 
-<tr>
-
-<td class="left">
-New Registration
-</td>
-
-<td class="right">
-{{SST_NEW_REGISTRATION_DATE1}}
-</td>
-
-<td class="right">
-{{SST_NEW_REGISTRATION_DATE2}}
-</td>
-
-<td class="right">
-{{SST_NEW_REGISTRATION_TOTAL}}
-</td>
-
-</tr>
-
-<tr>
-
-<td class="left">
-Renewal
-</td>
-
-<td class="right">
-{{SST_RENEWAL_DATE1}}
-</td>
-
-<td class="right">
-{{SST_RENEWAL_DATE2}}
-</td>
-
-<td class="right">
-{{SST_RENEWAL_TOTAL}}
-</td>
-
-</tr>
-
-<tr>
-
-<td class="left">
-Get First ID
-</td>
-
-<td class="right">
-{{SST_GET_FIRST_ID_DATE1}}
-</td>
-
-<td class="right">
-{{SST_GET_FIRST_ID_DATE2}}
-</td>
-
-<td class="right">
-{{SST_GET_FIRST_ID_TOTAL}}
-</td>
-
-</tr>
-
-<tr>
-
-<td class="left">
-Lost
-</td>
-
-<td class="right">
-{{SST_LOST_DATE1}}
-</td>
-
-<td class="right">
-{{SST_LOST_DATE2}}
-</td>
-
-<td class="right">
-{{SST_LOST_TOTAL}}
-</td>
-
-</tr>
-
-<tr>
-
-<td class="left">
-Change of Particular
-</td>
-
-<td class="right">
-{{SST_CHANGE_OF_PARTICULAR_DATE1}}
-</td>
-
-<td class="right">
-{{SST_CHANGE_OF_PARTICULAR_DATE2}}
-</td>
-
-<td class="right">
-{{SST_CHANGE_OF_PARTICULAR_TOTAL}}
-</td>
-
-</tr>
-
-<tr>
-
-<td class="left">
-BIOMETRIC CORRECTION
-</td>
-
-<td class="right">
-{{SST_BIOMETRIC_CORRECTION_DATE1}}
-</td>
-
-<td class="right">
-{{SST_BIOMETRIC_CORRECTION_DATE2}}
-</td>
-
-<td class="right">
-{{SST_BIOMETRIC_CORRECTION_TOTAL}}
-</td>
-
-</tr>
-
-<tr>
-
-<td class="left">
-ALIEN New Registration
-</td>
-
-<td class="right">
-{{SST_ALIEN_NEW_REGISTRATION_DATE1}}
-</td>
-
-<td class="right">
-{{SST_ALIEN_NEW_REGISTRATION_DATE2}}
-</td>
-
-<td class="right">
-{{SST_ALIEN_NEW_REGISTRATION_TOTAL}}
-</td>
-
-</tr>
-
-<tr>
-
-<td class="left">
-CRVS_NEW
-</td>
-
-<td class="right">
-{{SST_CRVS_NEW_DATE1}}
-</td>
-
-<td class="right">
-{{SST_CRVS_NEW_DATE2}}
-</td>
-
-<td class="right">
-{{SST_CRVS_NEW_TOTAL}}
-</td>
-
-</tr>
+    <tr>
+        <td class="left">ALIEN CANCELLATION</td>
+        <td class="right">{{SST_ALIEN_CANCELLATION_DATE1}}</td>
+        <td class="right">{{SST_ALIEN_CANCELLATION_DATE2}}</td>
+        <td class="right">{{SST_ALIEN_CANCELLATION_TOTAL}}</td>
+    </tr>
 
 </table>
 
-<div style="height:75px;line-height:75px;">&nbsp;</div>
+<div style="height:75px; line-height:75px;">&nbsp;</div>
 <!-- =====================================
      REPORT 3 : MA STATISTICS
 ===================================== -->
@@ -588,382 +479,149 @@ REJECTED
      REPORT 4 : ANALYSIS OF PROCESSED PACKETS
 ===================================== -->
 
-
 <table class="report analysis-report">
 
-
-<tr>
-
-<th colspan="5" class="title">
-Analysis of Processed Packets by Service
-</th>
-
-</tr>
-
-
-
-<tr class="header">
-
-<td colspan="2">
-Date
-</td>
-
-<td>
-{{APP_TODAY}}
-</td>
-
-<td>
-{{APP_YESTERDAY}}
-</td>
-
-<td>
-Cumulative Total
-</td>
-
-</tr>
-
-
-
-<tr>
-
-<td colspan="2" class="center no-wrap">
-Total Applications
-</td>
-
-<td class="right large-number emph-value">
-{{APP_TOTAL_TODAY}}
-</td>
-
-<td class="right large-number emph-value">
-{{APP_TOTAL_YESTERDAY}}
-</td>
-
-<td class="right large-number emph-value">
-{{APP_TOTAL}}
-</td>
-
-</tr>
-
-
-
-<tr>
-
-<td rowspan="5" class="section">
-OVER ALL
-</td>
-
-
-<td>
-PROCESSED
-</td>
-
-
-<td class="right emph-value">
-{{APP_PROCESSED_TODAY}}
-</td>
-
-
-<td class="right emph-value">
-{{APP_PROCESSED_YESTERDAY}}
-</td>
-
-
-<td class="right emph-value">
-{{APP_PROCESSED_TOTAL}}
-</td>
-
-</tr>
-
-
-
-<tr>
-
-<td>
-ON_HOLD
-</td>
-
-<td class="right emph-value">
-{{APP_ON_HOLD_TODAY}}
-</td>
-
-<td class="right emph-value">
-{{APP_ON_HOLD_YESTERDAY}}
-</td>
-
-<td></td>
-
-</tr>
-
-
-
-<tr>
-
-<td>
-MA INQUEUE
-</td>
-
-<td class="right emph-value">
-{{APP_MA_INQUEUE_TODAY}}
-</td>
-
-<td class="right emph-value">
-{{APP_MA_INQUEUE_YESTERDAY}}
-</td>
-
-<td class="right emph-value">
-{{APP_MA_INQUEUE_TOTAL}}
-</td>
-
-</tr>
-
-
-
-<tr>
-
-<td>
-MVS INQUEUE
-</td>
-
-<td class="right emph-value">
-{{APP_MVS_INQUEUE_TODAY}}
-</td>
-
-<td class="right emph-value">
-{{APP_MVS_INQUEUE_YESTERDAY}}
-</td>
-
-<td class="right emph-value">
-{{APP_MVS_INQUEUE_TOTAL}}
-</td>
-
-</tr>
-
-
-
-<tr>
-
-<td>
-FAILED
-</td>
-
-<td class="right emph-value">
-{{APP_FAILED_TODAY}}
-</td>
-
-<td class="right emph-value">
-{{APP_FAILED_YESTERDAY}}
-</td>
-
-<td></td>
-
-</tr>
-
-
-
-
-<tr>
-
-<td colspan="2">
-Migration PROCESSED
-</td>
-
-<td class="right">
-{{APP_MIGRATION_TODAY}}
-</td>
-
-<td class="right">
-{{APP_MIGRATION_YESTERDAY}}
-</td>
-
-<td class="right">
-{{APP_MIGRATION_TOTAL}}
-</td>
-
-</tr>
-
-
-
-
-<tr>
-
-<td colspan="2">
-Renewal PROCESSED
-</td>
-
-<td class="right">
-{{APP_RENEWAL_TODAY}}
-</td>
-
-<td class="right">
-{{APP_RENEWAL_YESTERDAY}}
-</td>
-
-<td class="right">
-{{APP_RENEWAL_TOTAL}}
-</td>
-
-</tr>
-
-
-
-
-<tr>
-
-<td colspan="2">
-New PROCESSED
-</td>
-
-<td class="right">
-{{APP_NEW_TODAY}}
-</td>
-
-<td class="right">
-{{APP_NEW_YESTERDAY}}
-</td>
-
-<td class="right">
-{{APP_NEW_TOTAL}}
-</td>
-
-</tr>
-
-
-
-
-<tr>
-
-<td colspan="2">
-COP PROCESSED
-</td>
-
-<td class="right">
-{{APP_COP_TODAY}}
-</td>
-
-<td class="right">
-{{APP_COP_YESTERDAY}}
-</td>
-
-<td class="right">
-{{APP_COP_TOTAL}}
-</td>
-
-</tr>
-
-
-
-
-<tr>
-
-<td colspan="2">
-LOST PROCESSED
-</td>
-
-<td class="right">
-{{APP_LOST_TODAY}}
-</td>
-
-<td class="right">
-{{APP_LOST_YESTERDAY}}
-</td>
-
-<td class="right">
-{{APP_LOST_TOTAL}}
-</td>
-
-</tr>
-
-
-
-
-<tr>
-
-<td colspan="2">
-FIRSTID PROCESSED
-</td>
-
-<td class="right">
-{{APP_FIRST_ID_TODAY}}
-</td>
-
-<td class="right">
-{{APP_FIRST_ID_YESTERDAY}}
-</td>
-
-<td class="right">
-{{APP_FIRST_ID_TOTAL}}
-</td>
-
-</tr>
-
-
-
-
-<tr>
-
-<td colspan="2">
-BIOMETRIC_CORRECTION PROCESSED
-</td>
-
-<td class="right">
-{{APP_BIOMETRIC_CORRECTION_TODAY}}
-</td>
-
-<td class="right">
-{{APP_BIOMETRIC_CORRECTION_YESTERDAY}}
-</td>
-
-<td class="right">
-{{APP_BIOMETRIC_CORRECTION_TOTAL}}
-</td>
-
-</tr>
-
-
-
-
-<tr>
-
-<td colspan="2">
-ALIEN NEW PROCESSED
-</td>
-
-<td class="right">
-{{APP_ALIEN_NEW_TODAY}}
-</td>
-
-<td class="right">
-{{APP_ALIEN_NEW_YESTERDAY}}
-</td>
-
-<td class="right">
-{{APP_ALIEN_NEW_TOTAL}}
-</td>
-
-</tr>
-
-
-
-
-<tr>
-
-<td colspan="2">
-CRVS_NEW PROCESSED
-</td>
-
-<td class="right">
-{{APP_CRVS_NEW_TODAY}}
-</td>
-
-<td class="right">
-{{APP_CRVS_NEW_YESTERDAY}}
-</td>
-
-<td class="right">
-{{APP_CRVS_NEW_TOTAL}}
-</td>
-
-</tr>
+    <tr>
+        <th colspan="5" class="title">
+            Analysis of Processed Packets by Service
+        </th>
+    </tr>
+
+    <tr class="header">
+        <td colspan="2">Date</td>
+        <td>{{APP_TODAY}}</td>
+        <td>{{APP_YESTERDAY}}</td>
+        <td>Cumulative Total</td>
+    </tr>
+
+    <tr>
+        <td colspan="2" class="center no-wrap">Total Applications</td>
+        <td class="right large-number emph-value">{{APP_TOTAL_TODAY}}</td>
+        <td class="right large-number emph-value">{{APP_TOTAL_YESTERDAY}}</td>
+        <td class="right large-number emph-value">{{APP_TOTAL}}</td>
+    </tr>
+
+    <tr>
+        <td rowspan="5" class="section">OVER ALL</td>
+        <td>PROCESSED</td>
+        <td class="right emph-value">{{APP_PROCESSED_TODAY}}</td>
+        <td class="right emph-value">{{APP_PROCESSED_YESTERDAY}}</td>
+        <td class="right emph-value">{{APP_PROCESSED_TOTAL}}</td>
+    </tr>
+
+    <tr>
+        <td>ON_HOLD</td>
+        <td class="right emph-value">{{APP_ON_HOLD_TODAY}}</td>
+        <td class="right emph-value">{{APP_ON_HOLD_YESTERDAY}}</td>
+        <td></td>
+    </tr>
+
+    <tr>
+        <td>MA INQUEUE</td>
+        <td class="right emph-value">{{APP_MA_INQUEUE_TODAY}}</td>
+        <td class="right emph-value">{{APP_MA_INQUEUE_YESTERDAY}}</td>
+        <td class="right emph-value">{{APP_MA_INQUEUE_TOTAL}}</td>
+    </tr>
+
+    <tr>
+        <td>MVS INQUEUE</td>
+        <td class="right emph-value">{{APP_MVS_INQUEUE_TODAY}}</td>
+        <td class="right emph-value">{{APP_MVS_INQUEUE_YESTERDAY}}</td>
+        <td class="right emph-value">{{APP_MVS_INQUEUE_TOTAL}}</td>
+    </tr>
+
+    <tr>
+        <td>FAILED</td>
+        <td class="right emph-value">{{APP_FAILED_TODAY}}</td>
+        <td class="right emph-value">{{APP_FAILED_YESTERDAY}}</td>
+        <td></td>
+    </tr>
+
+    <tr>
+        <td colspan="2">Migration PROCESSED</td>
+        <td class="right">{{APP_MIGRATION_TODAY}}</td>
+        <td class="right">{{APP_MIGRATION_YESTERDAY}}</td>
+        <td class="right">{{APP_MIGRATION_TOTAL}}</td>
+    </tr>
+
+    <tr>
+        <td colspan="2">Renewal PROCESSED</td>
+        <td class="right">{{APP_RENEWAL_TODAY}}</td>
+        <td class="right">{{APP_RENEWAL_YESTERDAY}}</td>
+        <td class="right">{{APP_RENEWAL_TOTAL}}</td>
+    </tr>
+
+    <tr>
+        <td colspan="2">New PROCESSED</td>
+        <td class="right">{{APP_NEW_TODAY}}</td>
+        <td class="right">{{APP_NEW_YESTERDAY}}</td>
+        <td class="right">{{APP_NEW_TOTAL}}</td>
+    </tr>
+
+    <tr>
+        <td colspan="2">COP PROCESSED</td>
+        <td class="right">{{APP_COP_TODAY}}</td>
+        <td class="right">{{APP_COP_YESTERDAY}}</td>
+        <td class="right">{{APP_COP_TOTAL}}</td>
+    </tr>
+
+    <tr>
+        <td colspan="2">LOST PROCESSED</td>
+        <td class="right">{{APP_LOST_TODAY}}</td>
+        <td class="right">{{APP_LOST_YESTERDAY}}</td>
+        <td class="right">{{APP_LOST_TOTAL}}</td>
+    </tr>
+
+    <tr>
+        <td colspan="2">FIRSTID PROCESSED</td>
+        <td class="right">{{APP_FIRST_ID_TODAY}}</td>
+        <td class="right">{{APP_FIRST_ID_YESTERDAY}}</td>
+        <td class="right">{{APP_FIRST_ID_TOTAL}}</td>
+    </tr>
+
+    <tr>
+        <td colspan="2">BIOMETRIC_CORRECTION PROCESSED</td>
+        <td class="right">{{APP_BIOMETRIC_CORRECTION_TODAY}}</td>
+        <td class="right">{{APP_BIOMETRIC_CORRECTION_YESTERDAY}}</td>
+        <td class="right">{{APP_BIOMETRIC_CORRECTION_TOTAL}}</td>
+    </tr>
+
+    <tr>
+        <td colspan="2">ALIEN NEW PROCESSED</td>
+        <td class="right">{{APP_ALIEN_NEW_TODAY}}</td>
+        <td class="right">{{APP_ALIEN_NEW_YESTERDAY}}</td>
+        <td class="right">{{APP_ALIEN_NEW_TOTAL}}</td>
+    </tr>
+
+    <!-- ADDED ROW: ALIEN RENEWAL -->
+    <tr>
+        <td colspan="2">ALIEN Renewal PROCESSED</td>
+        <td class="right">{{APP_ALIEN_RENEWAL_TODAY}}</td>
+        <td class="right">{{APP_ALIEN_RENEWAL_YESTERDAY}}</td>
+        <td class="right">{{APP_ALIEN_RENEWAL_TOTAL}}</td>
+    </tr>
+
+    <tr>
+        <td colspan="2">CRVS_NEW PROCESSED</td>
+        <td class="right">{{APP_CRVS_NEW_TODAY}}</td>
+        <td class="right">{{APP_CRVS_NEW_YESTERDAY}}</td>
+        <td class="right">{{APP_CRVS_NEW_TOTAL}}</td>
+    </tr>
+
+    <tr>
+        <td colspan="2">CRVS Death PROCESSED</td>
+        <td class="right">{{APP_CRVS_DEATH_TODAY}}</td>
+        <td class="right">{{APP_CRVS_DEATH_YESTERDAY}}</td>
+        <td class="right">{{APP_CRVS_DEATH_TOTAL}}</td>
+    </tr>
+
+    <!-- ADDED ROW: ALIEN CANCELLATION -->
+    <tr>
+        <td colspan="2">ALIEN CANCELLATION PROCESSED</td>
+        <td class="right">{{APP_ALIEN_CANCELLATION_TODAY}}</td>
+        <td class="right">{{APP_ALIEN_CANCELLATION_YESTERDAY}}</td>
+        <td class="right">{{APP_ALIEN_CANCELLATION_TOTAL}}</td>
+    </tr>
 
 
 </table>

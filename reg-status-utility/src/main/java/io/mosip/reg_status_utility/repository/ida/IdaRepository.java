@@ -12,7 +12,7 @@ import java.util.List;
 @Repository
 public interface IdaRepository extends JpaRepository<IdentityCacheEntity, String> {
 
-    @Query(value = "SELECT 'STORED' AS statusCode, COUNT(*) AS count, CURRENT_DATE AS currentDate, CURRENT_TIME AS currentTime FROM ida.identity_cache", nativeQuery = true)
+    @Query(value = "SELECT 'STORED' AS statusCode, COUNT(*) AS count, CURRENT_DATE AS currentDate, CURRENT_TIME AS currentTime FROM (SELECT token_id FROM ida.identity_cache GROUP BY token_id) t", nativeQuery = true)
     List<StatusCodeCountProjection> getIDAStoredCountTotal ();
 
     @Query(value = "SELECT 'STORED' AS statusCode, COUNT(*) AS count, CURRENT_DATE AS currentDate, CURRENT_TIME AS currentTime FROM ida.credential_event_store WHERE cr_dtimes LIKE :datePattern", nativeQuery = true)
