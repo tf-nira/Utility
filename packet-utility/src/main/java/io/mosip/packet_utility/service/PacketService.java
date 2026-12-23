@@ -14,5 +14,6 @@ public interface PacketService {
     public void getAge() throws  Exception;
     public void getPrn() throws  Exception;
 	public void getIdaNINStatus() throws Exception;
+    public void getIdaNINExceptionBio() throws Exception;
 	public void reissueCredentials(List<String> nins);
 }

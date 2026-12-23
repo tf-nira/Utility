@@ -35,12 +35,7 @@ import java.nio.file.Paths;
 import java.security.SecureRandom;
 import java.time.*;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.concurrent.*;
 import java.util.stream.Collectors;
 
@@ -97,6 +92,11 @@ public class PacketServiceImpl implements PacketService {
     @Value("${auth.app-id:admin}")
     private String authAppId;
 
+    private static final List<String> BIO_TYPES = Arrays.asList("Finger_Left IndexFinger",
+            "Finger_Left Thumb", "Finger_Left RingFinger", "Finger_Left MiddleFinger", "Finger_Left LittleFinger",
+            "Finger_Right Thumb", "Finger_Right IndexFinger", "Finger_Right MiddleFinger",
+            "Finger_Right RingFinger", "Finger_Right LittleFinger", "Iris_Left",
+            "Iris_Right", "Face");
 
     @Override
     public void getPacketNIN() throws Exception {
@@ -639,13 +639,13 @@ public class PacketServiceImpl implements PacketService {
         NinStatusDTO ninStatusDTO = new NinStatusDTO();
         ninStatusDTO.setNin(nin);
 
-//        String handle = nin.toLowerCase() + "@nin";
-        String handle = nin;
+        String handle = nin.toLowerCase() + "@nin";
+//        String handle = nin;
         String url = idRepoUrl + handle;
 
-        UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(url);
-//        		.queryParam("type", "all")
-//                .queryParam("idType", "handle");
+        UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(url)
+        		.queryParam("type", "all")
+                .queryParam("idType", "handle");
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
         HttpEntity<String> entity = new HttpEntity<>(null, headers);
@@ -1222,9 +1222,85 @@ public class PacketServiceImpl implements PacketService {
 
         System.out.println("NIN status check completed successfully");
     }
-    
 
-public NinStatusDTO IdaCheckNINExistsAsync(String nin) {
+    @Override
+    public void getIdaNINExceptionBio() throws Exception {
+        List<String> ninList = readNINsFromCSV(false);
+
+        int batchSize = 25;
+        List<List<String>> batches = createBatches(ninList, batchSize);
+
+        Path outputPath = Paths.get(filepath, "ida_nin_exception_bio_report.csv");
+
+        try (Writer writer = Files.newBufferedWriter(outputPath); CSVWriter csvWriter = new CSVWriter(writer)) {
+            // Write header
+            String[] header = new String[2 + BIO_TYPES.size()];
+            header[0] = "NIN";
+            header[1] = "BIO-EXCEPTION";
+            for (int j = 0; j < BIO_TYPES.size(); j++) {
+                header[j + 2] = BIO_TYPES.get(j);
+            }
+            csvWriter.writeNext(header);
+            csvWriter.flush();
+
+            System.out.println("Processing " + ninList.size() + " NINs in " + batches.size() + " batches");
+
+            for (int i = 0; i < batches.size(); i++) {
+                List<String> batch = batches.get(i);
+                System.out.println(
+                        "Processing batch " + (i + 1) + "/" + batches.size() + " with " + batch.size() + " NIMs");
+
+                // Processing batch in parallel
+                List<CompletableFuture<NinBioExceptionStatusDto>> futures = batch.stream().map(nin -> CompletableFuture
+                        .supplyAsync(() -> IdaCheckNINExceptionExistsAsync(nin), executor).handle((ninStatusDTO, throwable) -> {
+                            if (throwable != null) {
+                                System.err.println("Error checking NIN " + nin + ": " + throwable.getMessage());
+                            }
+                            return ninStatusDTO;
+                        })).collect(Collectors.toList());
+
+                // Waiting for all futures in the batch to complete
+                CompletableFuture<Void> allOf = CompletableFuture.allOf(futures.toArray(new CompletableFuture[0]));
+                try {
+                    // Wait for batch completion with timeout
+                    allOf.get(2, TimeUnit.MINUTES);
+                    // Write results for this batch
+                    for (CompletableFuture<NinBioExceptionStatusDto> future : futures) {
+                        NinBioExceptionStatusDto result = future.get();
+                        String[] row = new String[2 + BIO_TYPES.size()];
+                        row[0] = result.getNin();
+                        row[1] = result.getStatus();
+                        Map<String, Boolean> bioStatus = result.getBiometricStatus();
+                        for (int j = 0; j < BIO_TYPES.size(); j++) {
+                            String bioType = BIO_TYPES.get(j);
+                            row[j + 2] = String.valueOf(
+                                    bioStatus != null && Boolean.TRUE.equals(bioStatus.get(bioType))
+                            );
+                        }
+                        csvWriter.writeNext(row);
+                    }
+                    csvWriter.flush();
+                    System.out.println("Completed batch " + (i + 1) + "/" + batches.size());
+                } catch (TimeoutException e) {
+                    System.err.println("Batch " + (i + 1) + " timed out after 5 minutes");
+                } catch (ExecutionException | InterruptedException e) {
+                    System.err.println("Error processing batch " + (i + 1) + ": " + e.getMessage());
+                }
+
+                // Small delay between batches
+                Thread.sleep(1000);
+            }
+
+        } catch (Exception e) {
+            System.err.println("Error occurred: " + e.getMessage());
+            throw e;
+        }
+
+        System.out.println("NIN status check completed successfully");
+    }
+
+
+    public NinStatusDTO IdaCheckNINExistsAsync(String nin) {
         NinStatusDTO ninStatusDTO = new NinStatusDTO();
         ninStatusDTO.setNin(nin);
 
@@ -1259,6 +1335,67 @@ public NinStatusDTO IdaCheckNINExistsAsync(String nin) {
             System.err.println("Exception for NIN " + nin + ": " + e.getMessage());
             ninStatusDTO.setStatus(e.getMessage());
             return ninStatusDTO;
+        }
+    }
+
+    public NinBioExceptionStatusDto IdaCheckNINExceptionExistsAsync(String nin) {
+        NinBioExceptionStatusDto ninBioExceptionStatusDto = new NinBioExceptionStatusDto();
+        ninBioExceptionStatusDto.setNin(nin);
+
+        // Initialize all biometric types as FALSE
+        Map<String, Boolean> bioStatus = new LinkedHashMap<>();
+
+        String[] bioTypes = {"Finger_Left IndexFinger", "Finger_Left Thumb", "Finger_Left RingFinger",
+                "Finger_Right Thumb", "Finger_Left MiddleFinger", "Face", "Finger_Left LittleFinger",
+                "Finger_Right MiddleFinger", "Finger_Right IndexFinger", "Iris_Left",
+                "Finger_Right LittleFinger", "Iris_Right", "Finger_Right RingFinger"};
+
+        for (String bioType : bioTypes) {
+            bioStatus.put(bioType, false);
+        }
+
+        String handle = nin.toLowerCase() + "@nin/cbeff";
+        //String handle = nin;
+        String url = idaUrl + handle;
+
+        UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(url);
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        HttpEntity<String> entity = new HttpEntity<>(null, headers);
+
+        try {
+            ResponseEntity<ResponseWrapper<IdentityCacheBioDataDto>> responseEntity = restTemplate.exchange(builder.build().toUri(),
+                    HttpMethod.GET, entity, new ParameterizedTypeReference<ResponseWrapper<IdentityCacheBioDataDto>>() {
+                    });
+
+            ResponseWrapper<IdentityCacheBioDataDto> responseWrapper = responseEntity.getBody();
+
+            if (responseWrapper.getResponse() != null) {
+                List<String> skippedKeys =
+                        responseWrapper.getResponse().getSkippedKeys();
+                if (skippedKeys != null && !skippedKeys.isEmpty()) {
+                    for (String skippedBio : skippedKeys) {
+                        if (bioStatus.containsKey(skippedBio)) {
+                            bioStatus.put(skippedBio, true);
+                        }
+                    }
+                    ninBioExceptionStatusDto.setStatus("EXCEPTION");
+                } else {
+                    ninBioExceptionStatusDto.setStatus("NO EXCEPTION");
+                }
+            }
+
+            if (responseWrapper.getErrors() != null && !responseWrapper.getErrors().isEmpty()) {
+                System.out.println("NIN not found in IDA: " + nin);
+                ninBioExceptionStatusDto.setStatus("NOT_FOUND");
+            }
+            ninBioExceptionStatusDto.setBiometricStatus(bioStatus);
+            return ninBioExceptionStatusDto;
+
+        } catch (RestClientException e) {
+            System.err.println("Exception for NIN " + nin + ": " + e.getMessage());
+            ninBioExceptionStatusDto.setStatus(e.getMessage());
+            return ninBioExceptionStatusDto;
         }
     }
 

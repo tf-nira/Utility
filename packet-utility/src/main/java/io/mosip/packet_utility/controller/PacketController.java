@@ -116,6 +116,19 @@ public class PacketController {
         return ResponseEntity.ok("Processing started. Check server logs for progress.");
 
     }
+
+    @GetMapping("/ida/ninExceptionBio")
+    public ResponseEntity<String> idaNinExceptionBio() throws Exception {
+        CompletableFuture.runAsync(() -> {
+            try {
+                packetService.getIdaNINExceptionBio();
+            } catch (Exception e) {
+                System.out.println("Error in async processing:: "+ e);
+            }
+        });
+        return ResponseEntity.ok("Processing started. Check server logs for progress.");
+
+    }
     
     
     @PostMapping("/reissueCredentials")
